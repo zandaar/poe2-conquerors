@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guerre des Conquérants</title>
+<meta name="description" content="Suivi des châteaux de Conquerors of Wraeclast (Path of Exile 2) — vue Maraketh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14; --panel:#151922; --panel2:#1b2030; --line:#2a3142; --text:#e7e3d8; --muted:#9aa0ad; --gold:#c9a45c;
+  --Maraketh:#4f8ff7; --Ezomyte:#e0533d; --Karui:#e6a93a; --none:#555;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}
+a{color:var(--gold)}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+h1{font-family:Cinzel,serif;font-size:clamp(22px,4vw,34px);margin:0;letter-spacing:.5px;color:var(--gold)}
+h1 small{display:block;font-family:Inter;font-size:13px;color:var(--muted);letter-spacing:0;font-weight:400}
+h2{font-family:Cinzel,serif;font-size:18px;margin:0 0 12px;color:var(--gold);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.tabs button.on{background:var(--panel2);color:var(--text)}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.meta{font-size:12px;color:var(--muted);width:100%;text-align:right}
+.grid{display:grid;gap:16px}
+.cards{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.cards{grid-template-columns:1fr}.meta{text-align:left}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.fac{position:relative;overflow:hidden}
+.fac::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.fac.us{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset,0 0 24px -8px var(--c)}
+.fac .name{font-family:Cinzel,serif;font-size:20px;color:var(--c);display:flex;justify-content:space-between;align-items:center}
+.badge{font-family:Inter;font-size:11px;background:var(--c);color:#fff;padding:2px 8px;border-radius:99px}
+.big{font-size:34px;font-weight:600;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:13px}
+.stats{display:flex;gap:16px;margin-top:10px;font-size:13px;flex-wrap:wrap}
+.stats b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.share{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:16px 0 4px;background:var(--panel2)}
+.share div{height:100%}
+.two{grid-template-columns:1.6fr 1fr;margin-top:16px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+#map{width:100%;height:auto;display:block;background:radial-gradient(ellipse at center,#1a1f2b 0%,#10131a 80%);border-radius:10px}
+#map .edge{stroke:#3a4257;stroke-width:.12}
+#map .edge.front{stroke:#d8d0b8;stroke-opacity:.55;stroke-width:.16;stroke-dasharray:.35 .25}
+#map circle.node{stroke:#0d0f14;stroke-width:.15;cursor:pointer;transition:r .15s}
+#map circle.node.us{stroke:#fff;stroke-width:.2}
+#map circle.node.sel{stroke:var(--gold);stroke-width:.35}
+#map circle.node.dim{opacity:.2}
+#map .flag{fill:none;stroke:#ff4f6d;stroke-width:.18;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{stroke-opacity:.2}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#detail .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+#detail .row span:first-child{color:var(--muted)}
+#detail .empty{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{white-space:nowrap}
+html{color-scheme:dark}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+td.num,th.num{text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.acc{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll{max-height:360px;overflow:auto}
+.three{grid-template-columns:repeat(3,1fr);margin-top:16px}
+.three td,.three th{padding:6px 4px}
+.three .acc{max-width:105px}
+.two{align-items:start}
+@media (max-width:1000px){.three{grid-template-columns:1fr}}
+.bar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;min-width:50px}
+.bar div{height:100%}
+#search{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;margin-bottom:10px}
+#hist svg{width:100%;height:auto}
+.note{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.6}
+.err{background:#3a1d1d;border:1px solid #6b2b2b;padding:12px;border-radius:10px;margin-bottom:16px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Guerre des Conquérants<small>Path of Exile 2 · Conquerors of Wraeclast · état des châteaux</small></h1>
+    <div class="controls">
+      <div class="tabs" id="tabs">
+        <button data-l="trade">Trade</button><button data-l="hc">HC</button><button data-l="ssf">SSF</button><button data-l="hcssf">HC SSF</button>
+      </div>
+      <select id="us" title="Notre faction">
+        <option value="Maraketh">Notre camp : Maraketh</option>
+        <option value="Ezomyte">Notre camp : Ezomyte</option>
+        <option value="Karui">Notre camp : Karui</option>
+      </select>
+    </div>
+    <div class="meta" id="meta">Chargement…</div>
+  </header>
+
+  <div class="err" id="err"></div>
+
+  <div class="grid cards" id="cards"></div>
+  <div class="share" id="share"></div>
+  <div class="sub" id="shareTxt"></div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Carte de l'Atlas</h2>
+      <svg id="map" viewBox="0 0 10 10"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card" id="detail">
+      <h2>Château</h2>
+      <div class="empty">Clique sur un château de la carte ou d'un tableau pour voir les détails.</div>
+    </div>
+  </div>
+
+  <div class="grid three">
+    <div class="card">
+      <h2>⚔ Cibles faciles</h2>
+      <div class="sub" style="margin-bottom:8px">Châteaux ennemis voisins des nôtres, du plus faible au plus fort.</div>
+      <div class="scroll"><table id="targets"></table></div>
+    </div>
+    <div class="card">
+      <h2>🛡 À défendre</h2>
+      <div class="sub" style="margin-bottom:8px">Nos châteaux en contact avec l'ennemi, du plus fragile au plus solide.</div>
+      <div class="scroll"><table id="defend"></table></div>
+    </div>
+    <div class="card">
+      <h2>🕑 Dernières prises</h2>
+      <div class="sub" style="margin-bottom:8px">Captures les plus récentes, toutes factions.</div>
+      <div class="scroll"><table id="recent"></table></div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <div class="card" id="hist">
+      <h2>Évolution</h2>
+      <div id="histBody" class="sub"></div>
+    </div>
+    <div class="card">
+      <h2>Seigneurs</h2>
+      <input id="search" placeholder="Chercher un compte (ex : ton pseudo)…">
+      <div class="scroll"><table id="lords"></table></div>
+    </div>
+  </div>
+
+  <p class="note">
+    Données : <a href="https://pathofexile2.com/news/13210" target="_blank" rel="noopener">API officielle Conquerors of Wraeclast</a> de Grinding Gear Games,
+    récupérées toutes les ~10 min par une GitHub Action (l'API ne peut pas être appelée directement depuis le navigateur).
+    « Force relative » = <code>relative_strength</code> de l'API (0 → 100 %). La carte place chaque château selon son bloc sur l'Atlas (<code>block_x</code>, <code>block_y</code>) ; l'orientation est approximative.
+    Couleurs des factions choisies pour cette page. Page de fans, non affiliée à GGG.
+  </p>
+</div>
+
+<script>
+const FACTIONS = ["Maraketh","Ezomyte","Karui"];
+const COLORS = {Maraketh:"#4f8ff7",Ezomyte:"#e0533d",Karui:"#e6a93a"};
+const LEAGUE_NAMES = {trade:"Conquerors of Wraeclast",hc:"HC Conquerors of Wraeclast",ssf:"SSF Conquerors of Wraeclast",hcssf:"HC SSF Conquerors of Wraeclast"};
+const $ = s => document.querySelector(s);
+const store = {get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+let league = new URLSearchParams(location.search).get("ligue") || store.get("league","trade");
+if(!LEAGUE_NAMES[league]) league="trade";
+let US = store.get("us","Maraketh");
+let castles = [], byIdx = new Map(), selected = null, search = "";
+
+const col = f => COLORS[f] || "#777";
+const pct = x => Math.round((x||0)*100) + " %";
+const fmt = n => (n||0).toLocaleString("fr-FR");
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ago(iso){
+  if(!iso) return "—";
+  const s=(Date.now()-new Date(iso))/1000;
+  if(s<60) return "à l'instant";
+  if(s<3600) return `il y a ${Math.floor(s/60)} min`;
+  if(s<86400) return `il y a ${Math.floor(s/3600)} h`;
+  return `il y a ${Math.floor(s/86400)} j`;
+}
+const dateFR = iso => iso ? new Date(iso).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}) : "—";
+const activeFlags = c => Object.entries(c.flags||{}).filter(([,v])=>v).map(([k])=>k);
+const flagLabel = k => ({blood_moon:"🌕 Lune de sang",bloodmoon:"🌕 Lune de sang",under_attack:"🔥 Attaqué",attacked:"🔥 Attaqué"}[k] || "⚑ "+k.replace(/_/g," "));
+
+async function load(){
+  try{
+    const [d,h] = await Promise.all([
+      fetch(`data/${league}.json?t=${Date.now()}`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),
+      fetch(`data/history-${league}.json?t=${Date.now()}`).then(r=>r.ok?r.json():[]).catch(()=>[])
+    ]);
+    $("#err").style.display="none";
+    castles = d.data||[]; byIdx = new Map(castles.map(c=>[c.index,c]));
+    if(selected!=null && !byIdx.has(selected)) selected=null;
+    $("#meta").textContent = `${LEAGUE_NAMES[league]} · ${castles.length} châteaux · données GGG ${ago(d.meta?.last_update)} (${dateFR(d.meta?.last_update)})`;
+    render(h);
+  }catch(e){
+    $("#err").style.display="block";
+    $("#err").textContent = "Impossible de charger les données ("+e.message+"). Réessaie dans un instant.";
+  }
+}
+
+function render(history){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.l===league));
+  $("#us").value = US;
+  renderCards(); renderMap(); renderDetail(); renderTables(); renderLords(); renderHistory(history);
+}
+
+function stats(f){
+  const cs = castles.filter(c=>c.faction===f);
+  const cmd = cs.reduce((a,c)=>a+(c.commanders||0),0);
+  const str = cs.length ? cs.reduce((a,c)=>a+(c.relative_strength||0),0)/cs.length : 0;
+  const lords = new Set(cs.map(c=>c.account)).size;
+  return {n:cs.length,cmd,str,lords};
+}
+
+function renderCards(){
+  const total = castles.length||1;
+  const order = [US, ...FACTIONS.filter(f=>f!==US)];
+  const ranks = [...FACTIONS].sort((a,b)=>stats(b).n-stats(a).n);
+  $("#cards").innerHTML = order.map(f=>{
+    const s=stats(f), r=ranks.indexOf(f)+1;
+    return `<div class="card fac ${f===US?"us":""}" style="--c:${col(f)}">
+      <div class="name">${f}${f===US?'<span class="badge">Nous</span>':""}</div>
+      <div class="big">${s.n} <span class="sub" style="font-size:15px">châteaux</span></div>
+      <div class="sub">${r}<sup>${r===1?"er":"e"}</sup> · ${Math.round(s.n/total*100)} % de l'Atlas</div>
+      <div class="stats"><div><b>${fmt(s.cmd)}</b>commandants</div><div><b>${pct(s.str)}</b>force moy.</div><div><b>${s.lords}</b>seigneurs</div></div>
+    </div>`}).join("");
+  $("#share").innerHTML = FACTIONS.map(f=>`<div style="width:${stats(f).n/total*100}%;background:${col(f)}" title="${f}"></div>`).join("");
+  $("#shareTxt").textContent = "Répartition des châteaux : " + FACTIONS.map(f=>`${f} ${stats(f).n}`).join(" · ");
+}
+
+function renderMap(){
+  const svg=$("#map");
+  if(!castles.length){svg.innerHTML="";return}
+  const xs=castles.map(c=>c.block_x), ys=castles.map(c=>c.block_y);
+  const minX=Math.min(...xs)-1.5, maxX=Math.max(...xs)+1.5, minY=Math.min(...ys)-1.5, maxY=Math.max(...ys)+1.5;
+  svg.setAttribute("viewBox",`${minX} ${-maxY} ${maxX-minX} ${maxY-minY}`);
+  const P = c => [c.block_x, -c.block_y];
+  const maxCmd = Math.max(1,...castles.map(c=>c.commanders||0));
+  const rad = c => .35 + .55*Math.sqrt((c.commanders||0)/maxCmd);
+  const q = search.toLowerCase();
+  let edges="", seen=new Set();
+  for(const c of castles) for(const j of c.adjacent_castle_indices||[]){
+    const o=byIdx.get(j); if(!o) continue;
+    const k=Math.min(c.index,j)+"-"+Math.max(c.index,j); if(seen.has(k)) continue; seen.add(k);
+    const front = (c.faction===US) !== (o.faction===US);
+    const [x1,y1]=P(c),[x2,y2]=P(o);
+    edges+=`<line class="edge ${front?"front":""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  let nodes="";
+  for(const c of castles){
+    const [x,y]=P(c), r=rad(c), fl=activeFlags(c);
+    const dim = q && !String(c.account).toLowerCase().includes(q);
+    if(fl.length) nodes+=`<circle class="flag" cx="${x}" cy="${y}" r="${r+.3}"/>`;
+    nodes+=`<circle class="node ${c.faction===US?"us":""} ${selected===c.index?"sel":""} ${dim?"dim":""}" data-i="${c.index}" cx="${x}" cy="${y}" r="${r}" fill="${col(c.faction)}" fill-opacity="${.45+.55*(c.relative_strength||0)}"><title>${esc(c.faction)} · ${esc(c.account)} · ${c.commanders} commandants · force ${pct(c.relative_strength)}</title></circle>`;
+  }
+  svg.innerHTML = edges+nodes;
+  $("#legend").innerHTML = FACTIONS.map(f=>`<span><i style="background:${col(f)}"></i>${f}</span>`).join("")
+    + `<span>Taille = commandants · opacité = force</span><span>Pointillés = ligne de front</span><span style="color:#ff4f6d">◯ = drapeau actif</span>`;
+}
+
+function select(i){ selected=i; renderMap(); renderDetail(); if(innerWidth<900) $("#detail").scrollIntoView({behavior:"smooth",block:"start"}); }
+
+function renderDetail(){
+  const el=$("#detail"), c=byIdx.get(selected);
+  if(!c){ el.innerHTML=`<h2>Château</h2><div class="empty">Clique sur un château de la carte ou d'un tableau pour voir les détails.</div>`; return }
+  const fl=activeFlags(c);
+  const adj=(c.adjacent_castle_indices||[]).map(j=>byIdx.get(j)).filter(Boolean);
+  const enemies=adj.filter(o=>o.faction!==c.faction).length;
+  el.innerHTML = `<h2>Château n° ${c.index}</h2>
+    <div class="row"><span>Faction</span><span style="color:${col(c.faction)};font-weight:600">${esc(c.faction)}${c.faction===US?" (nous)":""}</span></div>
+    <div class="row"><span>Seigneur</span><span class="acc" style="max-width:220px" title="${esc(c.account)}">${esc(c.account)}</span></div>
+    <div class="row"><span>Capturé</span><span>${dateFR(c.captured)} · ${ago(c.captured)}</span></div>
+    <div class="row"><span>Commandants</span><span>${fmt(c.commanders)}</span></div>
+    <div class="row"><span>Force relative</span><span>${pct(c.relative_strength)}</span></div>
+    <div class="row"><span>Bloc Atlas</span><span>x ${c.block_x}, y ${c.block_y}</span></div>
+    <div class="row"><span>Drapeaux</span><span>${fl.length?fl.map(flagLabel).join(", "):"aucun"}</span></div>
+    <div class="row"><span>Voisins</span><span>${adj.length} dont ${enemies} ${c.faction===US?"ennemi":"hors faction"}${enemies>1?"s":""}</span></div>
+    <div class="chips">${adj.map(o=>`<button class="chip" data-i="${o.index}"><i style="background:${col(o.faction)}"></i>n° ${o.index} · ${pct(o.relative_strength)}</button>`).join("")}</div>`;
+}
+
+function row(c, extra=""){
+  return `<tr data-i="${c.index}"><td><span class="dot" style="background:${col(c.faction)}"></span>${c.index}</td><td class="acc" title="${esc(c.account)}">${esc(c.account)}</td>${extra}</tr>`;
+}
+function strengthCell(c){return `<td class="num">${pct(c.relative_strength)}</td><td class="num">${fmt(c.commanders)}</td>`}
+
+function renderTables(){
+  const ours = castles.filter(c=>c.faction===US);
+  const ourSet = new Set(ours.map(c=>c.index));
+  const targets = castles.filter(c=>c.faction!==US && (c.adjacent_castle_indices||[]).some(j=>ourSet.has(j)))
+    .sort((a,b)=>(a.relative_strength-b.relative_strength)||(a.commanders-b.commanders));
+  const defend = ours.filter(c=>(c.adjacent_castle_indices||[]).some(j=>{const o=byIdx.get(j);return o&&o.faction!==US}))
+    .sort((a,b)=>(a.relative_strength-b.relative_strength)||(a.commanders-b.commanders));
+  const head = `<thead><tr><th>N°</th><th>Seigneur</th><th class="num">Force</th><th class="num">Cmd</th></tr></thead>`;
+  $("#targets").innerHTML = targets.length ? head+"<tbody>"+targets.map(c=>row(c,strengthCell(c))).join("")+"</tbody>" : `<tr><td class="sub">Aucune cible en contact.</td></tr>`;
+  $("#defend").innerHTML = defend.length ? head+"<tbody>"+defend.map(c=>row(c,strengthCell(c))).join("")+"</tbody>" : `<tr><td class="sub">Aucun château exposé.</td></tr>`;
+  const recent=[...castles].sort((a,b)=>new Date(b.captured)-new Date(a.captured)).slice(0,25);
+  $("#recent").innerHTML = `<thead><tr><th>N°</th><th>Seigneur</th><th class="num">Quand</th></tr></thead><tbody>`+recent.map(c=>row(c,`<td class="num">${ago(c.captured)}</td>`)).join("")+"</tbody>";
+}
+
+function renderLords(){
+  const m=new Map();
+  for(const c of castles){
+    const k=c.account; if(!m.has(k)) m.set(k,{account:k,faction:c.faction,n:0,cmd:0,first:c.index});
+    const o=m.get(k); o.n++; o.cmd+=c.commanders||0;
+  }
+  const q=search.toLowerCase();
+  const list=[...m.values()].filter(o=>!q||o.account.toLowerCase().includes(q)).sort((a,b)=>b.n-a.n||b.cmd-a.cmd).slice(0,100);
+  $("#lords").innerHTML = `<thead><tr><th>Seigneur</th><th class="num">Châteaux</th><th class="num">Commandants</th></tr></thead><tbody>`+
+    (list.length?list.map(o=>`<tr data-i="${o.first}"><td class="acc" title="${esc(o.account)}"><span class="dot" style="background:${col(o.faction)}"></span>${esc(o.account)}</td><td class="num">${o.n}</td><td class="num">${fmt(o.cmd)}</td></tr>`).join(""):`<tr><td class="sub" colspan="3">Aucun compte trouvé.</td></tr>`)+"</tbody>";
+}
+
+function renderHistory(h){
+  const el=$("#histBody");
+  if(!h || h.length<2){ el.innerHTML="L'historique se construit au fil des mises à jour (toutes les ~10 min). Reviens un peu plus tard pour voir les courbes."; return }
+  const W=600,H=220,pad={l:30,r:10,t:10,b:24};
+  const t0=new Date(h[0].t), t1=new Date(h[h.length-1].t), span=Math.max(1,t1-t0);
+  const max=Math.max(1,...h.flatMap(p=>FACTIONS.map(f=>p.castles[f]||0)));
+  const X=t=>pad.l+(new Date(t)-t0)/span*(W-pad.l-pad.r), Y=v=>H-pad.b-(v/max)*(H-pad.t-pad.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const v=Math.round(max*i/4),y=Y(v);s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#2a3142"/><text x="${pad.l-6}" y="${y+4}" fill="#9aa0ad" font-size="11" text-anchor="end">${v}</text>`}
+  s+=`<text x="${pad.l}" y="${H-6}" fill="#9aa0ad" font-size="11">${dateFR(h[0].t)}</text><text x="${W-pad.r}" y="${H-6}" fill="#9aa0ad" font-size="11" text-anchor="end">${dateFR(h[h.length-1].t)}</text>`;
+  for(const f of FACTIONS){
+    const pts=h.map(p=>`${X(p.t).toFixed(1)},${Y(p.castles[f]||0).toFixed(1)}`).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${col(f)}" stroke-width="${f===US?3:1.8}" stroke-linejoin="round"/>`;
+  }
+  el.innerHTML = s+"</svg>"+`<div class="legend">${FACTIONS.map(f=>`<span><i style="background:${col(f)}"></i>${f}</span>`).join("")}<span>Nombre de châteaux dans le temps</span></div>`;
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("#tabs button");
+  if(b){ league=b.dataset.l; store.set("league",league); selected=null; history.replaceState(null,"","?ligue="+league); load(); return }
+  const t=e.target.closest("[data-i]");
+  if(t) select(+t.dataset.i);
+});
+$("#us").addEventListener("change",e=>{US=e.target.value;store.set("us",US);renderCards();renderMap();renderDetail();renderTables()});
+$("#search").addEventListener("input",e=>{search=e.target.value.trim();renderLords();renderMap()});
+
+load();
+setInterval(load, 5*60*1000);
+</script>
+</body>
+</html>
